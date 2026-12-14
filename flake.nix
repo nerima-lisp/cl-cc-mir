@@ -18,7 +18,16 @@
     };
 
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.7.3";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.orgsite.follows = "orgsite";
+    };
+
+    # Followed by cl-nix-forge for its docs support. This repository has no
+    # documentation site, but keeping orgsite as a top-level input keeps the
+    # lock file to one orgsite revision.
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -34,6 +43,7 @@
       nixpkgs,
       cl-weave,
       cl-nix-forge,
+      orgsite,
       treefmt-nix,
       ...
     }:
@@ -85,10 +95,8 @@
           };
           default = cl-cc-mir;
 
-          # Rendered documentation site (Material for MkDocs).
-          # Build fully offline: Material for MkDocs bundles all of its assets,
-          # so no network access is required inside the Nix sandbox. --strict
-          # promotes broken links and unlisted pages to build failures.
+          # No `docs` attribute: this repository has no documentation site.
+          # The glossary under docs/src is feature-lint input only.
         }
       );
 
@@ -108,8 +116,8 @@
           feature-lint = cl.mkFeatureLintCheck {
             src = ./.;
             featureDefinitions = "nix/feature-dependencies.sexp";
-            glossary = "docs/src/reference/glossary.md";
-            glossaryHeadingPrefix = "## ";
+            glossary = "docs/src/reference/glossary.org";
+            glossaryHeadingPrefix = "* ";
             exportSurface = "t/export-surface.txt";
             mode = "strict";
             legacyInternalRefs = "t/legacy-internal-refs.sexp";
