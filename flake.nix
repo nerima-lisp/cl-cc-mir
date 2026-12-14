@@ -13,7 +13,7 @@
     # variable; it is a normal flake input now, which is what lets ASDF find
     # cl-weave through CL_SOURCE_REGISTRY like any other dependency.
     cl-weave = {
-      url = "github:nerima-lisp/cl-weave/v1.4.0";
+      url = "github:nerima-lisp/cl-weave/v1.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -48,7 +48,10 @@
       ...
     }:
     let
-      systems = [ "x86_64-linux" ];
+      systems = [
+        "x86_64-linux"
+        "aarch64-darwin"
+      ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
 
       # CL_SOURCE_REGISTRY for the test, coverage and dev environments.
@@ -95,8 +98,17 @@
           };
           default = cl-cc-mir;
 
-          # No `docs` attribute: this repository has no documentation site.
-          # The glossary under docs/src is feature-lint input only.
+          docs = cl-nix-forge.lib.${system}.mkOrgsiteDocs {
+            root = ./docs;
+            orgsite = orgsite.packages.${system}.default;
+            pname = "cl-cc-mir-docs";
+            inherit version;
+            meta = {
+              description = "Documentation for cl-cc-mir";
+              homepage = "https://github.com/nerima-lisp/cl-cc-mir";
+              license = pkgs.lib.licenses.mit;
+            };
+          };
         }
       );
 
@@ -166,6 +178,7 @@
           # Fails `nix flake check` when any tracked file is unformatted,
           # turning the formatter into an enforced CI gate.
           formatting = treefmtEval.${system}.config.build.check self;
+          docs = self.packages.${system}.docs;
 
         }
       );

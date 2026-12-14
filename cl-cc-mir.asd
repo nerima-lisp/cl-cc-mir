@@ -7,7 +7,7 @@
 ;;;; Both system families remain pure :cl leaf systems, depending on nothing
 ;;;; (including each other), mirroring cl-cc-ir.
 
-(asdf:defsystem :cl-cc-mir
+(asdf:defsystem "cl-cc-mir"
   :description "Machine IR: SSA CFG, builders, and analyses"
   :author "takeokunn <bararararatty@gmail.com>"
   :maintainer "takeokunn <bararararatty@gmail.com>"
@@ -27,26 +27,7 @@
                  (:file "mir-builder")
                  (:file "mir-analysis")))
    (:file "package"))
-  :in-order-to ((asdf:test-op (asdf:load-op "cl-cc-mir/test")))
-  :perform (asdf:test-op (op system)
-             (declare (ignore op system))
-             (let ((results
-                    (uiop:symbol-call
-                     :cl-weave
-                     :run
-                     nil
-                     :reporter :spec
-                     :location-filter
-                     (labels ((source-component-pathnames (component)
-                                (if (typep component 'asdf:source-file)
-                                    (list (asdf:component-pathname component))
-                                    (mapcan (lambda (child)
-                                              (source-component-pathnames child))
-                                            (asdf:component-children component)))))
-                       (source-component-pathnames (asdf:find-system "cl-cc-mir/test"))))))
-               (unless (and results
-                            (uiop:symbol-call :cl-weave :results-status results))
-                 (error "cl-cc-mir test suite failed.")))))
+  :in-order-to ((asdf:test-op (asdf:test-op "cl-cc-mir/test"))))
 
 (asdf:defsystem "cl-cc-mir/test"
   :description "Module boundary tests for cl-cc-mir"
