@@ -34,6 +34,7 @@
 
 (let ((root (script-directory)))
   (configure-local-source-registry root)
+  (asdf:load-asd (merge-pathnames "cl-cc-mir.asd" root))
   (asdf:test-system "cl-cc-target")
   (asdf:test-system "cl-cc-mir")
   (uiop:quit 0))

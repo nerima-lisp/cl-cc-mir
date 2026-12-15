@@ -155,7 +155,7 @@
             ];
             testSystems = [
               "cl-cc-mir/test"
-              "cl-cc-target/test"
+              "cl-cc-mir/target-test"
             ];
           };
 
