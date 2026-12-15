@@ -6,6 +6,8 @@ This repository also provides =cl-cc-target=: target machine descriptions (the A
 Both are pure =:cl= leaves: =:depends-on= is empty for each, and =t/= asserts no other cl-cc package is loaded alongside them.
 
 * Usage
+Load =cl-cc-mir= first: =cl-cc-target= is defined in =cl-cc-mir.asd=.
+
 #+begin_src lisp
 (asdf:load-system "cl-cc-mir")
 (asdf:load-system "cl-cc-target")
